@@ -63,8 +63,13 @@ export async function call<T = Record<string, unknown>>(cfg: Config, action: str
       body: JSON.stringify({ ...body, token: cfg.token, action }),
       redirect: 'follow',
     });
-  } catch {
-    throw new ApiError('서버에 연결하지 못했어요 (인터넷 연결 확인)');
+  } catch (e) {
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    throw new ApiError(
+      offline
+        ? '서버에 연결하지 못했어요: 인터넷이 끊겨 있어요'
+        : `서버에 연결하지 못했어요: 브라우저가 요청을 막았어요. 광고 차단·추적 방지 확장 프로그램이 script.google.com / googleusercontent.com을 막고 있는지, 웹 앱 액세스가 "모든 사용자"인지 확인해 주세요 (${(e as Error).message})`,
+    );
   }
   const text = await res.text();
   let json: { ok?: boolean; error?: string };
@@ -100,7 +105,8 @@ export async function write(cfg: Config, action: string, body: Record<string, un
     const result = await call(cfg, action, body);
     return { queued: false, result };
   } catch (e) {
-    if (e instanceof ApiError && e.message.startsWith('서버에 연결하지 못했어요')) {
+    // 정말 오프라인일 때만 미뤄 둔다. 브라우저가 막은 경우는 오류를 그대로 보여 준다
+    if (e instanceof ApiError && e.message.includes('인터넷이 끊겨')) {
       saveQueue([...loadQueue(), { action, body, at: new Date().toISOString() }]);
       return { queued: true };
     }
