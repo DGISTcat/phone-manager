@@ -68,7 +68,7 @@ export async function call<T = Record<string, unknown>>(cfg: Config, action: str
     throw new ApiError(
       offline
         ? '서버에 연결하지 못했어요: 인터넷이 끊겨 있어요'
-        : `서버에 연결하지 못했어요: 브라우저가 요청을 막았어요. 광고 차단·추적 방지 확장 프로그램이 script.google.com / googleusercontent.com을 막고 있는지, 웹 앱 액세스가 "모든 사용자"인지 확인해 주세요 (${(e as Error).message})`,
+        : `서버에 연결하지 못했어요. 웹 앱 주소가 배포 화면의 주소와 정확히 같은지 먼저 확인해 주세요 (한 글자만 달라도 이렇게 떠요). 주소를 새 탭에서 열어 {"ok":true…}가 보이면 그 주소를 다시 붙여 넣으면 돼요. 그래도 안 되면 광고 차단·보안 프로그램이 script.google.com을 막는지 봐 주세요 (${(e as Error).message})`,
     );
   }
   const text = await res.text();
