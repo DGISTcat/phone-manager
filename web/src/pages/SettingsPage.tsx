@@ -17,11 +17,16 @@ export default function SettingsPage({ go }: { go: (t: Tab) => void }) {
   const [newApp, setNewApp] = useState('');
 
   async function connect() {
-    const next = { apiUrl: url.trim(), token: token.trim(), demo: false };
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(next.apiUrl)) {
-      setTestMsg('주소는 https://script.google.com/macros/s/…/exec 형태여야 해요');
+    const next = { apiUrl: normalizeUrl(url), token: token.trim(), demo: false };
+    if (/googleusercontent\.com/.test(next.apiUrl)) {
+      setTestMsg('이건 구글이 잠깐 넘겨주는 주소(googleusercontent)예요. Apps Script → 배포 → 배포 관리에서 "웹 앱 URL"(…/exec)을 복사해 주세요');
       return;
     }
+    if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(next.apiUrl)) {
+      setTestMsg('주소는 https://script.google.com/macros/s/…/exec 형태여야 해요. Apps Script → 배포 → 배포 관리의 "웹 앱 URL"을 그대로 복사해 주세요');
+      return;
+    }
+    setUrl(next.apiUrl);
     setTesting(true);
     setTestMsg('');
     try {
@@ -162,4 +167,14 @@ export default function SettingsPage({ go }: { go: (t: Tab) => void }) {
       </section>
     </>
   );
+}
+
+/** 복사할 때 섞이는 공백·줄바꿈, 계정 번호(/u/1/), 뒤에 붙은 ?… 를 정리한다 */
+export function normalizeUrl(raw: string): string {
+  return raw
+    .replace(/\s+/g, '')
+    .replace(/^http:\/\//, 'https://')
+    .replace(/\/macros\/u\/\d+\//, '/macros/')
+    .replace(/[?#].*$/, '')
+    .replace(/\/(dev|exec)\/.*$/, '/$1');
 }

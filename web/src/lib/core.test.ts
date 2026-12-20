@@ -6,6 +6,7 @@ import { categorize, detectSubscriptions, ruleKeywordFor, totalsByCategory } fro
 import { parseDate } from './dates';
 import { ensureCodepages, findHeaderRow, gridToRows, guessMapping, maskCard, parseAmount, readFileToGrid } from '../import/parse';
 import { makeDemoData } from './demo';
+import { normalizeUrl } from '../pages/SettingsPage';
 import type { Tx, UsageEvent } from './types';
 
 const T = (s: string) => new Date(s).toISOString();
@@ -186,3 +187,13 @@ function encodeEucKr(s: string): Uint8Array<ArrayBuffer> {
   const bytes = cptable.utils.encode(949, s, 'arr') as number[];
   return new Uint8Array(bytes);
 }
+
+describe('웹 앱 주소 정리', () => {
+  const ok = 'https://script.google.com/macros/s/AKfy_cb-1/exec';
+  it('공백·계정 번호·뒤에 붙은 값을 지운다', () => {
+    expect(normalizeUrl(` ${ok}\n`)).toBe(ok);
+    expect(normalizeUrl('https://script.google.com/macros/u/1/s/AKfy_cb-1/exec')).toBe(ok);
+    expect(normalizeUrl(`${ok}?usp=sharing`)).toBe(ok);
+    expect(normalizeUrl(`${ok}/`)).toBe(ok);
+  });
+});
